@@ -1,0 +1,8 @@
+{
+  "name": "Alza - Search product",
+  "steps": [
+    { "name": "Go to Alza", "action": "navigate", "url": "https://www.alza.cz", "delay": 2000 },
+    { "name": "Type search query", "action": "type", "selector": "input[data-testid=\"searchInput\"]", "value": "iPhone 15", "delay": 500 },
+    { "name": "Click search", "action": "click", "selector": "button[data-testid=\"button-search\"]", "delay": 2000 }
+  ]
+}

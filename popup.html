@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Browser Bot</title>
+  <link rel="stylesheet" href="styles/popup.css">
+</head>
+<body>
+  <div id="app">
+    <header>
+      <div class="header-row">
+        <h1>Browser Bot</h1>
+        <div class="header-actions">
+          <button id="btnLog" class="btn btn-icon" title="Execution Log">&#128220;</button>
+          <button id="btnDarkMode" class="btn btn-icon" title="Toggle Dark Mode">&#9790;</button>
+        </div>
+      </div>
+      <p class="subtitle">Automate any website</p>
+    </header>
+
+    <!-- Tab Navigation -->
+    <div class="tab-bar">
+      <button class="tab active" data-tab="tasks">Tasks</button>
+      <button class="tab" data-tab="variables">Variables</button>
+      <button class="tab" data-tab="log">Log</button>
+    </div>
+
+    <!-- Tasks Tab -->
+    <div id="tasksTab" class="tab-content">
+
+      <!-- Task List View -->
+      <div id="taskListView">
+        <div id="taskList"></div>
+        <div class="actions">
+          <button id="btnRecord" class="btn btn-record">Record</button>
+          <button id="btnNewTask" class="btn btn-primary">+ New Task</button>
+          <button id="btnImport" class="btn btn-secondary">Import</button>
+        </div>
+        <div class="shortcuts-hint">
+          Alt+Shift+R: Record &nbsp; Alt+Shift+P: Run last
+        </div>
+      </div>
+
+      <!-- Task Editor View -->
+      <div id="taskEditorView" class="hidden">
+        <div class="form-group">
+          <label for="taskName">Task Name</label>
+          <input type="text" id="taskName" placeholder="e.g. Buy product on Alza">
+        </div>
+
+        <div class="form-group">
+          <label>Task Variables (optional)</label>
+          <div id="taskVariables" class="task-variables"></div>
+          <button id="btnAddVariable" class="btn btn-tiny">+ Add Variable</button>
+        </div>
+
+        <div id="stepsList">
+          <h3>Steps <button id="btnAddStep" class="btn btn-small">+ Add Step</button></h3>
+          <div id="stepsContainer"></div>
+        </div>
+
+        <div class="actions">
+          <button id="btnSaveTask" class="btn btn-primary">Save Task</button>
+          <button id="btnCancelEdit" class="btn btn-secondary">Cancel</button>
+        </div>
+      </div>
+
+      <!-- Step Editor Modal -->
+      <div id="stepModal" class="modal hidden">
+        <div class="modal-content">
+          <h3 id="stepModalTitle">Add Step</h3>
+          <div class="form-group">
+            <label for="stepName">Step Name</label>
+            <input type="text" id="stepName" placeholder="e.g. Search for product">
+          </div>
+          <div class="form-group">
+            <label for="stepAction">Action</label>
+            <select id="stepAction">
+              <optgroup label="Basic">
+                <option value="navigate">Navigate to URL</option>
+                <option value="click">Click Element</option>
+                <option value="type">Type Text</option>
+                <option value="submit">Submit Form</option>
+                <option value="select">Select Option</option>
+              </optgroup>
+              <optgroup label="Wait">
+                <option value="wait">Wait (delay)</option>
+                <option value="waitForSelector">Wait for Element</option>
+              </optgroup>
+              <optgroup label="Interaction">
+                <option value="hover">Hover</option>
+                <option value="scroll">Scroll</option>
+                <option value="keypress">Keyboard Press</option>
+              </optgroup>
+              <optgroup label="Data">
+                <option value="extract">Extract Data</option>
+                <option value="setVariable">Set Variable</option>
+                <option value="javascript">Custom JavaScript</option>
+                <option value="httpRequest">HTTP Request</option>
+              </optgroup>
+              <optgroup label="Tabs">
+                <option value="newTab">Open New Tab</option>
+                <option value="switchTab">Switch Tab</option>
+                <option value="closeTab">Close Tab</option>
+              </optgroup>
+              <optgroup label="Flow Control">
+                <option value="condition">If/Else Condition</option>
+                <option value="loop">Loop</option>
+              </optgroup>
+              <optgroup label="Capture">
+                <option value="screenshot">Screenshot</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <!-- Dynamic fields -->
+          <div class="form-group hidden" id="urlGroup">
+            <label for="stepUrl">URL</label>
+            <input type="text" id="stepUrl" placeholder="https://www.example.com">
+          </div>
+          <div class="form-group hidden" id="selectorGroup">
+            <label for="stepSelector">CSS Selector <button id="btnPick" class="btn btn-tiny">Pick from page</button></label>
+            <input type="text" id="stepSelector" placeholder="e.g. #search-input, .btn-buy">
+          </div>
+          <div class="form-group hidden" id="fallbackGroup">
+            <label for="stepFallback">Fallback Selectors (one per line)</label>
+            <textarea id="stepFallback" rows="2" placeholder="e.g. .alt-selector&#10;button[type=submit]"></textarea>
+          </div>
+          <div class="form-group hidden" id="valueGroup">
+            <label for="stepValue">Value / Text</label>
+            <input type="text" id="stepValue" placeholder="e.g. iPhone 15 or {{productName}}">
+          </div>
+          <div class="form-group hidden" id="scrollGroup">
+            <label for="stepScrollTarget">Scroll To</label>
+            <select id="stepScrollTarget">
+              <option value="bottom">Page Bottom</option>
+              <option value="top">Page Top</option>
+              <option value="element">Element (use selector)</option>
+              <option value="pixels">Down by pixels (use selector field)</option>
+            </select>
+          </div>
+          <div class="form-group hidden" id="jsGroup">
+            <label for="stepJs">JavaScript Code</label>
+            <textarea id="stepJs" rows="4" placeholder="return document.title;"></textarea>
+          </div>
+          <div class="form-group hidden" id="httpGroup">
+            <label for="stepHttpMethod">Method</label>
+            <select id="stepHttpMethod">
+              <option value="GET">GET</option>
+              <option value="POST">POST</option>
+              <option value="PUT">PUT</option>
+              <option value="DELETE">DELETE</option>
+            </select>
+            <label for="stepHttpUrl" class="mt-8">URL</label>
+            <input type="text" id="stepHttpUrl" placeholder="https://api.example.com/data">
+            <label for="stepHttpBody" class="mt-8">Body (JSON)</label>
+            <textarea id="stepHttpBody" rows="3" placeholder='{"key": "value"}'></textarea>
+          </div>
+          <div class="form-group hidden" id="extractGroup">
+            <label for="stepAttribute">Extract</label>
+            <select id="stepAttribute">
+              <option value="text">Text Content</option>
+              <option value="html">Inner HTML</option>
+              <option value="href">Link (href)</option>
+              <option value="src">Image (src)</option>
+              <option value="value">Input Value</option>
+            </select>
+            <label class="mt-8"><input type="checkbox" id="stepMultiple"> Extract all matching elements</label>
+          </div>
+          <div class="form-group hidden" id="outputVarGroup">
+            <label for="stepOutputVar">Save result to variable</label>
+            <input type="text" id="stepOutputVar" placeholder="e.g. productPrice">
+          </div>
+          <div class="form-group hidden" id="variableNameGroup">
+            <label for="stepVariableName">Variable Name</label>
+            <input type="text" id="stepVariableName" placeholder="e.g. myVar">
+          </div>
+          <div class="form-group hidden" id="conditionGroup">
+            <label for="stepConditionType">Condition Type</label>
+            <select id="stepConditionType">
+              <option value="elementExists">Element exists</option>
+              <option value="elementNotExists">Element does not exist</option>
+              <option value="textContains">Element text contains</option>
+              <option value="urlContains">URL contains</option>
+              <option value="urlEquals">URL equals</option>
+              <option value="variableEquals">Variable equals</option>
+              <option value="variableNotEmpty">Variable is not empty</option>
+            </select>
+            <label for="stepConditionValue" class="mt-8">Compare Value</label>
+            <input type="text" id="stepConditionValue" placeholder="e.g. success, /checkout">
+          </div>
+          <div class="form-group hidden" id="loopGroup">
+            <label for="stepLoopCount">Repeat Times</label>
+            <input type="number" id="stepLoopCount" value="3" min="1">
+          </div>
+          <div class="form-group hidden" id="tabIndexGroup">
+            <label for="stepTabIndex">Tab Index (0 = first)</label>
+            <input type="number" id="stepTabIndex" value="0" min="0">
+          </div>
+
+          <div class="form-group hidden" id="retryGroup">
+            <label>Retry on failure</label>
+            <div class="inline-fields">
+              <input type="number" id="stepRetryCount" value="0" min="0" max="10" style="width:60px"> times,
+              wait <input type="number" id="stepRetryDelay" value="1000" min="0" step="500" style="width:80px"> ms
+            </div>
+          </div>
+
+          <div class="form-group" id="delayGroup">
+            <label for="stepDelay">Delay after (ms)</label>
+            <input type="number" id="stepDelay" value="1000" min="0" step="100">
+          </div>
+
+          <div class="actions">
+            <button id="btnSaveStep" class="btn btn-primary">Save Step</button>
+            <button id="btnCancelStep" class="btn btn-secondary">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recording View -->
+      <div id="recordingView" class="hidden">
+        <div class="recording-info">
+          <div class="recording-badge">REC</div>
+          <div id="recordingText">Recording your actions...</div>
+          <div id="recordingCount">0 steps captured</div>
+          <div id="recordingLastStep" class="recording-last-step"></div>
+          <p class="recording-hint">Interact with the page normally. Clicks, typing, and form submissions are captured automatically.</p>
+          <div class="actions">
+            <button id="btnStopRecording" class="btn btn-danger">Stop Recording</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress View -->
+      <div id="progressView" class="hidden">
+        <div class="progress-info">
+          <div id="progressText">Running...</div>
+          <div class="progress-bar">
+            <div id="progressFill" class="progress-fill"></div>
+          </div>
+          <div id="progressStep">Step 0 / 0</div>
+        </div>
+      </div>
+
+      <!-- Import Modal -->
+      <div id="importModal" class="modal hidden">
+        <div class="modal-content">
+          <h3>Import Task (JSON)</h3>
+          <textarea id="importJson" rows="10" placeholder='Paste task JSON here...'></textarea>
+          <div class="actions">
+            <button id="btnDoImport" class="btn btn-primary">Import</button>
+            <button id="btnCancelImport" class="btn btn-secondary">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Schedule Modal -->
+      <div id="scheduleModal" class="modal hidden">
+        <div class="modal-content">
+          <h3>Schedule Task</h3>
+          <div class="form-group">
+            <label for="scheduleInterval">Run every (minutes)</label>
+            <input type="number" id="scheduleInterval" value="60" min="1">
+          </div>
+          <div class="actions">
+            <button id="btnDoSchedule" class="btn btn-primary">Schedule</button>
+            <button id="btnCancelSchedule" class="btn btn-secondary">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Variables Tab -->
+    <div id="variablesTab" class="tab-content hidden">
+      <div class="section-desc">Global variables available to all tasks. Use <code>{{name}}</code> in any field.</div>
+      <div id="globalVariables"></div>
+      <button id="btnAddGlobalVar" class="btn btn-small">+ Add Variable</button>
+    </div>
+
+    <!-- Log Tab -->
+    <div id="logTab" class="tab-content hidden">
+      <div id="logList"></div>
+      <button id="btnClearLog" class="btn btn-secondary btn-small">Clear Log</button>
+    </div>
+  </div>
+
+  <script src="scripts/popup.js"></script>
+</body>
+</html>

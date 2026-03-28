@@ -1,0 +1,48 @@
+{
+  "manifest_version": 3,
+  "name": "Browser Bot",
+  "version": "2.0.0",
+  "description": "Automate browser tasks - record, replay, scrape, and more",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "tabs",
+    "alarms",
+    "notifications",
+    "commands"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "scripts/background.js"
+  },
+  "commands": {
+    "toggle-recording": {
+      "suggested_key": {
+        "default": "Alt+Shift+R"
+      },
+      "description": "Start/Stop recording"
+    },
+    "run-last-task": {
+      "suggested_key": {
+        "default": "Alt+Shift+P"
+      },
+      "description": "Run last task"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
